@@ -1,0 +1,46 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "cutsheet"
+version = "0.1.0"
+description = "Calibration sheets for print-and-cut work, and a photo reader that turns them into a profile"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Trillium Smith" }]
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24", "opencv-python-headless>=4.7", "reportlab>=4.0"]
+
+[project.scripts]
+cutsheet = "cutsheet.cli:main"
+
+[project.urls]
+Source = "https://github.com/trillium/cutsheet"
+
+[dependency-groups]
+dev = ["mypy>=1.13", "pypdfium2>=4.30", "pytest>=8", "pytest-xdist>=3.6", "ruff>=0.8", "types-reportlab>=4"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cutsheet"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "ANN401", "RUF"]
+
+[tool.mypy]
+strict = true
+disallow_any_explicit = true
+files = ["src", "scripts"]
+mypy_path = "tests"
+
+[[tool.mypy.overrides]]
+module = "photo_sim"  # test stand-in, typed only as far as its callers need
+follow_imports = "silent"
