@@ -8,16 +8,16 @@ from collections.abc import Callable
 import cv2
 import numpy as np
 
-from cutsheet.arrays import Array, Gray
+from cutsheet.arrays import Array, FloatGray, Gray
 from cutsheet.sheet import Sheet
 
 Line = tuple[Array, Array]  # a point on the line and its direction
 Projection = Callable[[Array], Array]  # sheet inches to photo pixels
 
 
-def sample(gray: Gray, pts: Array) -> Array:
+def sample(gray: FloatGray, pts: Array) -> Array:
     values = cv2.remap(
-        gray.astype(np.float32),
+        gray,
         pts[:, 0].astype(np.float32).reshape(-1, 1),
         pts[:, 1].astype(np.float32).reshape(-1, 1),
         cv2.INTER_LINEAR,
@@ -37,7 +37,7 @@ def gap_lines(sheet: Sheet, lo: float, hi: float) -> list[float]:
 
 
 def find_edge(
-    gray: Gray, project: Projection, axis: str, fixed: float, start: float, outward: int
+    gray: FloatGray, project: Projection, axis: str, fixed: float, start: float, outward: int
 ) -> float | None:
     """Walk outward from inside the card along one gap line to where the paper ends."""
     reach_in, step_in = 0.6, 0.002
@@ -90,6 +90,8 @@ def cut_corners(gray: Gray, project: Projection, rough: Array, sheet: Sheet) -> 
     left, right = np.percentile(rough[:, 0], [0.5, 99.5])
     top, bottom = np.percentile(rough[:, 1], [0.5, 99.5])
     margin = 0.15
+    # Once for the card, not once per line walked: a phone photo is 12 million pixels.
+    floats = gray.astype(np.float32)
     edges: dict[str, Line] = {}
     for name, axis, outward, guess, lo, hi in (
         ("left", "x", -1, left, top + margin, bottom - margin),
@@ -100,7 +102,7 @@ def cut_corners(gray: Gray, project: Projection, rough: Array, sheet: Sheet) -> 
         start = guess - outward * 0.25
         pts = []
         for fixed in gap_lines(sheet, lo, hi):
-            hit = find_edge(gray, project, axis, fixed, start, outward)
+            hit = find_edge(floats, project, axis, fixed, start, outward)
             if hit is not None:
                 pts.append((hit, fixed) if axis == "x" else (fixed, hit))
         if len(pts) < 4:
