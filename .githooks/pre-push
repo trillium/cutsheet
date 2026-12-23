@@ -1,0 +1,7 @@
+#!/bin/sh
+while read -r _ _ remote_ref _; do
+    if [ "$remote_ref" = "refs/heads/main" ]; then
+        echo "push a branch and open a pull request; main takes no direct pushes" >&2
+        exit 1
+    fi
+done
