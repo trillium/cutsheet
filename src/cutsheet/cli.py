@@ -12,7 +12,16 @@ from cutsheet import __version__
 from cutsheet.draw import build_pdf
 from cutsheet.duplex import FLIPS
 from cutsheet.fit import MixedSheetsError
-from cutsheet.layouts import DEFAULT_LAYOUT, LAYOUTS, PAPERS, Layout, LayoutError, load_layout, parse_paper
+from cutsheet.layouts import (
+    DEFAULT_LAYOUT,
+    LAYOUTS,
+    PAPERS,
+    Layout,
+    LayoutError,
+    load_layout,
+    parse_paper,
+    whole_sheet,
+)
 from cutsheet.reading import ReadError, Request, read
 from cutsheet.sheet import Sheet
 
@@ -43,9 +52,7 @@ def requested_layout(args: argparse.Namespace) -> Layout:
     if args.paper and args.layout:
         raise LayoutError("give --paper or --layout, not both")
     if args.paper:
-        width, height = parse_paper(args.paper)
-        # An uncut read uses only the paper size of a layout.
-        return Layout(args.paper, width, height, 0, 0, 0, 0, 0, 0, 0, 0)
+        return whole_sheet(args.paper)
     return load_layout(args.layout or DEFAULT_LAYOUT)
 
 
@@ -118,9 +125,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser().parse_args(argv)
     try:
         return int(args.run(args))
-    except MixedSheetsError as err:
-        print(f"error: {err}. Photograph each sheet's cards on their own, spaced apart.", file=sys.stderr)
-    except (LayoutError, ReadError) as err:
+    except (LayoutError, MixedSheetsError, ReadError) as err:
         print(f"error: {err}", file=sys.stderr)
     return 2
 

@@ -69,7 +69,8 @@ def check_uncut(cards: list[Card], sheet: Sheet, side: str) -> None:
         or abs(wide - tall) > UNCUT_UNEVEN
     ):
         raise ReadError(
-            f"the {side} photo does not show one whole {sheet.paper} sheet; for cut cards leave out --uncut"
+            f"the {side} photo does not show one whole {sheet.paper} sheet; "
+            "if these are cut cards, read them as cut cards (leave out --uncut)"
         )
 
 
@@ -109,7 +110,10 @@ def read(request: Request) -> Reading:
     if not front:
         warnings.append("no card was read in the front photo")
     elif not measured:
-        warnings.append("layout fit needs three cards across at least two columns and two rows")
+        warnings.append(
+            "the cut could not be measured: that needs three cards across at least two columns and two rows; "
+            "if this is a whole uncut sheet, read it as one (--uncut)"
+        )
     warnings += reading_warnings(front + back, duplex, request.back is not None)
 
     profile = build_profile(fit, duplex, scale)

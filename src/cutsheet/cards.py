@@ -12,6 +12,10 @@ from cutsheet.arrays import Array, Gray
 from cutsheet.edges import cut_corners
 from cutsheet.sheet import Sheet, dictionary
 
+# The codes of a real card agree on where it lies: 0.88 or more of their corners fitted one map in the
+# simulated photos. A few of the other side's codes can pass for this side's, but 0.25 or fewer fitted.
+MIN_FITTING_SHARE = 0.5
+
 
 @dataclass
 class Card:
@@ -87,8 +91,8 @@ def read_card(gray: Gray, blob: Array, sheet: Sheet, side: str) -> Card | None:
         return None
     src = np.concatenate([sheet.code_corners_in(i) for _, i in valid])
     dst = np.concatenate([c for c, _ in valid]) + np.array([x0, y0], np.float64)
-    found, _ = cv2.findHomography(src, dst, cv2.RANSAC, 3.0)
-    if found is None:
+    found, fitting = cv2.findHomography(src, dst, cv2.RANSAC, 3.0)
+    if found is None or np.mean(fitting) < MIN_FITTING_SHARE:
         return None
     homography = np.asarray(found, np.float64)
     rough = to_photo(np.linalg.inv(homography), blob[:: max(1, len(blob) // 4000)])

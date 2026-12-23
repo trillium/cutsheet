@@ -16,6 +16,16 @@ more each way: a smaller card may hold too few codes to be read, and may miss th
 
 The photo in the middle is simulated from the sheet, as all of the tests are.
 
+## In a browser
+
+**<https://trillium.github.io/cutsheet/>** reads your photos with nothing to install, on a phone or a computer.
+Say what is in the photo, add the front and, if you like, the back, each from the camera or from your
+photos, and press *Check print area*. The page runs this same package in your browser, so the photos stay
+on your device. The first visit downloads about 20 MB.
+
+It reads the built-in layouts and paper sizes. For [your own layout](#your-own-layout), or to make the
+sheets, install the command.
+
 ## Install
 
 ```bash
@@ -100,5 +110,16 @@ needs at least two columns and two rows, and cards of 2 in or more each way.
 git config core.hooksPath .githooks
 make check
 ```
+
+The page is `web/` plus the package, put together by `scripts/build_site.py`. To try it, and to run its
+journey in the two browser engines phones use:
+
+```bash
+uv run python scripts/build_site.py && python3 -m http.server --directory _site
+uv sync --group browser && uv run playwright install chromium webkit
+uv run --group browser pytest tests/test_page_journey.py
+```
+
+A push to `main` publishes the page once that journey passes.
 
 Rules and their enforcement are in [ENFORCEMENT.md](ENFORCEMENT.md). MIT licence.

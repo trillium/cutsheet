@@ -41,7 +41,10 @@ def assign_slots(cards: list[Card], layout: Layout) -> list[tuple[int, int]]:
         row = round((center[1] - layout.margin_y - layout.card_h / 2) / (layout.card_h + layout.row_gap))
         col, row = min(max(col, 0), layout.cols - 1), min(max(row, 0), layout.rows - 1)
         if (col, row) in taken:
-            raise MixedSheetsError(f"two cards read as grid column {col + 1} row {row + 1}; check --layout")
+            raise MixedSheetsError(
+                f"two cards read as grid column {col + 1} row {row + 1}; check the layout (--layout). "
+                "Photograph each sheet's cards on their own, spaced apart."
+            )
         taken.add((col, row))
         card.slot = (col, row)
         slots.append((col, row))
