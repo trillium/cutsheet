@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Read a photo of a printed cutsheet calibration sheet: print size, where the cut landed, and how far the back sits from the front.">
+<title>Check your print area · cutsheet</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 6'%3E%3Crect width='6' height='6'/%3E%3Cpath fill='%23fff' d='M1 1h1v1H1zM3 1h2v1H3zM2 2h1v2H2zM4 3h1v2H4zM1 4h1v1H1z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header>
+  <p class="name">cutsheet</p>
+  <h1>Check your print area</h1>
+  <p>Photograph your printed calibration sheet and see how it printed and where it was cut.
+    <a href="https://github.com/trillium/cutsheet#1-make-the-sheets">Get a sheet to print</a></p>
+</header>
+
+<main>
+  <form id="form">
+    <div class="field">
+      <label for="piece">What is in the photo?</label>
+      <select id="piece"><!-- piece choices --></select>
+    </div>
+
+    <p class="tip">Lay it on a dark surface with a little space around each piece. Shoot from straight above and fill the frame.</p>
+
+    <div class="sides">
+      <section class="side" data-side="front" role="group" aria-labelledby="front-title">
+        <div class="top">
+          <h2 id="front-title">Front</h2>
+          <button type="button" class="remove" aria-label="Remove the photo of the front" hidden>Remove</button>
+        </div>
+        <p class="hint">Start with this side.</p>
+        <div class="frame" hidden><img alt="Your photo of the front"></div>
+        <div class="buttons">
+          <label class="button camera"><input type="file" accept="image/*" capture="environment" aria-label="Take a photo of the front">Take photo</label>
+          <label class="button"><input type="file" accept="image/*" aria-label="Choose a photo of the front">Choose photo</label>
+        </div>
+        <p class="fault" role="alert"></p>
+      </section>
+
+      <section class="side" data-side="back" role="group" aria-labelledby="back-title">
+        <div class="top">
+          <h2 id="back-title">Back <span class="optional">optional</span></h2>
+          <button type="button" class="remove" aria-label="Remove the photo of the back" hidden>Remove</button>
+        </div>
+        <p class="hint">Keep the phone where it was. Turn each piece over along its long side, where it lies.</p>
+        <div class="frame" hidden><img alt="Your photo of the back"></div>
+        <div class="buttons">
+          <label class="button camera"><input type="file" accept="image/*" capture="environment" aria-label="Take a photo of the back">Take photo</label>
+          <label class="button"><input type="file" accept="image/*" aria-label="Choose a photo of the back">Choose photo</label>
+        </div>
+        <p class="fault" role="alert"></p>
+      </section>
+    </div>
+    <p class="tip no-camera">To use a camera, open this page on your phone.</p>
+
+    <div class="field" id="flip-field" hidden>
+      <label for="flip">How does your printer flip the page?</label>
+      <select id="flip">
+        <option value="">Read it from the photos</option>
+        <option value="top-bottom">Top to bottom</option>
+        <option value="left-right">Left to right</option>
+      </select>
+    </div>
+
+    <button id="read" class="button primary" disabled>Check print area</button>
+    <p id="status" role="status"></p>
+  </form>
+
+  <section id="result" tabindex="-1" aria-labelledby="result-title" hidden>
+    <h2 id="result-title"></h2>
+    <p id="found"></p>
+    <ul id="problems"></ul>
+    <dl id="facts"></dl>
+    <div id="overlays"></div>
+    <a id="profile" class="button" download="profile.json">Save profile.json</a>
+  </section>
+</main>
+
+<footer>
+  <p>Your photos stay on this device: the reader runs in this page.</p>
+  <p>Tested on simulated photos only; no real print has been read yet.
+    Other paper sizes and layouts: <a href="https://github.com/trillium/cutsheet#3-read">use the command</a>.</p>
+</footer>
+</body>
+</html>

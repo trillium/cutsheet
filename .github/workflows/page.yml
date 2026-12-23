@@ -1,0 +1,52 @@
+name: page
+
+on:
+  pull_request:
+    paths: &page-paths
+      - "web/**"
+      - "src/**"
+      - "scripts/build_site.py"
+      - "tests/test_page_journey.py"
+      - "uv.lock"
+      - ".github/workflows/page.yml"
+  push:
+    branches: [main]
+    paths: *page-paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  journey:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+      - run: uv sync --locked --group browser
+      - run: uv run --locked --group browser playwright install --with-deps chromium webkit
+      - run: uv run --locked --group browser pytest -q tests/test_page_journey.py
+      - run: uv run --locked python scripts/build_site.py _site
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: _site
+
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: journey
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    concurrency:
+      group: publish-page
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

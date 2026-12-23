@@ -13,6 +13,7 @@ Each binding rule and the mechanism that enforces it. `make check` runs every `c
 | Conventional commit subjects | hook | `.githooks/commit-msg` |
 | No direct pushes to `main` | hook | `.githooks/pre-push` |
 | Every rule here names an enforcer that exists | ci | `scripts/check_repo.py` |
+| The page reads both sides in Chromium and WebKit before it is published | ci | `.github/workflows/page.yml`, `tests/test_page_journey.py` |
 | The back is corrected to under 0.002 in at turns of 0, 0.15 and 0.3 degrees | test | `tests/test_turn.py` |
 
 ## Canon modules
@@ -25,9 +26,9 @@ The repository was set up against the author's Canon project standard, used as a
 | ci | swapped | GitHub Actions running `make check` |
 | hooks | swapped | plain `.githooks/` |
 | linting | swapped | Ruff and mypy instead of Biome |
-| testing | swapped | pytest instead of Vitest and Playwright |
-| analytics, auth, email, errors, feedtack | not applicable | a command-line tool with no service |
-| content-acceptance, css-normalize, design-system, styling, theming | not applicable | no user interface |
+| testing | swapped | pytest instead of Vitest, driving Playwright for the page |
+| analytics, auth, email, errors, feedtack | not applicable | a command and a static page, with no service |
+| content-acceptance, css-normalize, design-system, styling, theming | not applicable | one plain page with one style sheet |
 | data-seam, migration-allocator | not applicable | no database |
 | no-comments | not applicable | opt-in; comments here record why |
 | spellcheck | not applicable | opt-in |

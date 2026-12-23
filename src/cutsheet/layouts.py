@@ -80,6 +80,12 @@ def parse_paper(text: str) -> tuple[float, float]:
     return width, height
 
 
+def whole_sheet(paper: str) -> Layout:
+    """The layout of an uncut sheet, whose read uses only the paper size."""
+    width, height = parse_paper(paper)
+    return Layout(paper, width, height, 0, 0, 0, 0, 0, 0, 0, 0)
+
+
 def _pair(data: dict[str, object], key: str) -> tuple[float, float]:
     value = data.get(key)
     if isinstance(value, list) and len(value) == 2 and all(isinstance(v, int | float) for v in value):

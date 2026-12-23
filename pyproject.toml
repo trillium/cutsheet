@@ -21,6 +21,8 @@ Source = "https://github.com/trillium/cutsheet"
 
 [dependency-groups]
 dev = ["mypy>=1.13", "pypdfium2>=4.30", "pytest>=8", "pytest-xdist>=3.6", "ruff>=0.8", "types-reportlab>=4"]
+# Exact, since each release drives its own browser builds. Only the page's journey test needs it.
+browser = ["playwright==1.62.0"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/cutsheet"]
