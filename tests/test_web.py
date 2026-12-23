@@ -21,8 +21,10 @@ def whole_sheet_photos(letter_pdf):
     photos = {}
     for page, side in enumerate(("front", "back")):
         face = card_face(Cut((0, 0), 8.5, 11), render_page(letter_pdf, page), (8.5, 11), side)
-        shot = photograph([face], px_per_in=260, size=(3024, 4032), cols=1, tilt=0.03, seed=5, angles=[2])
-        photos[side] = cv2.imencode(".jpg", shot)[1].tobytes()
+        # In this shot of the back, nine codes pass for front codes; six are enough to try for a card.
+        # PNG keeps them all: a second JPEG pass loses some.
+        shot = photograph([face], px_per_in=260, size=(3024, 4032), cols=1, tilt=0.03, seed=9, angles=[-4])
+        photos[side] = cv2.imencode(".png", shot)[1].tobytes()
     return photos
 
 
